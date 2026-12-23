@@ -5,7 +5,8 @@ Subryan Karpen · Splunk Enterprise · Python · n8n · Ollama
 
 One of my lab accounts recorded **17 failed logons in about six seconds**. A successful Remote Desktop (RDP) logon followed **155 seconds after the last failure**. I wanted to know whether a local AI workflow could help me investigate that sequence while keeping the original Windows records in view.
 
-![Splunk dashboard showing 12 enriched RDP incidents, 12 validation passes, zero rejections and 12 requiring analyst review](images/dashboard.webp)
+<img width="1618" height="504" alt="dashboard" src="https://github.com/user-attachments/assets/6029d876-e7a0-49c1-84e7-e9f8096a020f" />
+
 
 *In the selected 24-hour window, all 12 enriched RDP incidents passed the configured checks. All 12 still required analyst review.* These counters describe workflow outcomes. They do not measure model accuracy, detection coverage or the number of confirmed compromises.
 
@@ -17,7 +18,8 @@ I revisited a scenario I had already investigated manually. My goal was to give 
 
 ## Lab architecture
 
-![Cyber range showing the server subnet, virtual pfSense firewall, management VM, Windows targets and Kali test machine](images/topology.webp)
+<img width="1457" height="899" alt="topology" src="https://github.com/user-attachments/assets/2f6d7276-a108-4b23-8973-a5baca152c64" />
+
 
 *My logical network layout. The diagram masks subnet details. The screenshots below use lab accounts and internal addresses.*
 
@@ -25,7 +27,8 @@ I used Windows 11 and Windows Server 2022 with Active Directory as test systems.
 
 ### Local services
 
-![Docker listing showing n8n, Open WebUI and Ollama running on the Ubuntu AI server](images/docker.webp)
+<img width="1092" height="152" alt="docker" src="https://github.com/user-attachments/assets/be67dc43-cc6f-4dad-87e7-102f8facc1a2" />
+
 
 I deployed n8n and Ollama on Ubuntu with Docker. Open WebUI was also running. The automated workflow calls Ollama directly. In a separate test, I disabled the lab WAN connection and confirmed the local model could still answer a prompt. That test covered local inference only.
 
@@ -35,35 +38,40 @@ Splunk searches the event data. My Python integration sends selected results to 
 
 ### 1. What happened during one failed logon?
 
-![Windows Logon Triage workflow showing the manual trigger and webhook reaching the Ollama HTTP request](images/windows-workflow.webp)
+<img width="1643" height="817" alt="windows-workflow" src="https://github.com/user-attachments/assets/0d08d8c8-19a3-4bbf-80c2-3c3017d8a081" />
+
 
 I used the manual trigger to test the model request and the webhook to accept events from the integration. The AI Triage panel pairs each event with a model identifier and suggested checks.
 
-![AI Triage panel showing Windows failed logons and Llama 3.2 3B suggestions](images/triage.webp)
+<img width="1611" height="701" alt="triage" src="https://github.com/user-attachments/assets/16c5e303-5433-4568-b898-da5f098e9ed0" />
+
 
 For example, record `165331` appears in both the summary above and the detail view below. The detail view shows a network logon for `tsmith` on `Target-PC`. Windows reported an unknown username or bad password. I would verify the account state before assuming why authentication failed.
 
-![Enriched Failed Logon Details showing source, account, logon type, reason and missing evidence](images/failed-details.webp)
+<img width="1631" height="745" alt="failed-details" src="https://github.com/user-attachments/assets/e3a49cd6-a94d-4bbe-b819-50ad7df39a52" />
+
 
 *The detail view distinguishes network logons from an interactive event with a loopback address. I would not count that loopback entry as a second remote machine.*
 
 ### 2. What should I check after a successful RDP logon?
 
-![RDP Correlation Triage v3 showing the webhook, input validation, approved action selection and AI action validation](images/rdp-workflow.webp)
+<img width="1655" height="680" alt="rdp-workflow" src="https://github.com/user-attachments/assets/2ad4be80-ac20-4201-bb53-b4642b84adc0" />
+
 
 For correlated incidents, I narrowed the model’s job. The v3 workflow checks the incoming evidence, asks Ollama to select from approved investigation actions and validates the returned choices. The recommendations are for a human to review. The workflow does not block addresses, disable accounts or end sessions.
 
 ## Case study · Following one incident across three panels
 
 ### Step 1 · Identify the burst
+<img width="1613" height="782" alt="repeated" src="https://github.com/user-attachments/assets/caea2da9-3ca4-481b-96ba-abe24a61a3f4" />
 
-![Repeated Failed Logons panel showing 17 failures for tsmith on Target-PC and a High severity label](images/repeated.webp)
 
 On December 22, 2026, Splunk grouped 17 failed logons for `tsmith` from the same source against `Target-PC`. The first appeared at 21:23:48.925 and the last at 21:23:54.992. The panel marked this group **High**. I used the record numbers to follow that specific burst into the correlation view.
 
 ### Step 2 · Match the success to the failures
 
-![Failed Logons Followed by RDP Success showing 17 failures followed by success record 165240 after 155 seconds](images/correlation.webp)
+<img width="1601" height="864" alt="correlation" src="https://github.com/user-attachments/assets/d0c71a9b-add3-40ca-a9de-b55530c580f7" />
+
 
 | Evidence | Value from the selected row |
 | --- | --- |
@@ -77,7 +85,8 @@ The one-failure examples helped me distinguish a correlation from a verdict. Som
 
 ### Step 3 · Review the recommendations
 
-![Investigation recommendations for success record 165240 alongside validation status and the outcome chart](images/recommendations.webp)
+<img width="1599" height="729" alt="recommendations" src="https://github.com/user-attachments/assets/a15356a3-b24b-409a-a853-0d76e680d533" />
+
 
 I matched success record **165240** to the third row. The model suggested checking the authentication package used for the session and reviewing activity on the target after logon. The row shows **PASSED** and **Required** together. One is the workflow’s validation result. The other is the analyst’s responsibility.
 
@@ -96,9 +105,13 @@ I matched success record **165240** to the third row. The model suggested checki
 
 I also gave Llama 3.2 3B a simulated authentication scenario directly in the terminal. This was a separate prompt experiment. It bypassed the approved-action workflow above.
 
-![Standalone Ollama prompt and response with a proposed classification and containment recommendation](images/ollama.webp)
+<img width="1158" height="873" alt="ollama" src="https://github.com/user-attachments/assets/e05a6de5-4efb-4928-b440-e1cd91c3b7fa" />
 
-[Open the 16-second terminal demonstration](media/ollama-demo.mp4) · Silent screen recording
+
+
+https://github.com/user-attachments/assets/484f1259-2962-4bce-9827-fc332f773778
+
+
 
 | Model output | My assessment |
 | --- | --- |
