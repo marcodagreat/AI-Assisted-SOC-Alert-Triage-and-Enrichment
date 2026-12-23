@@ -1,4 +1,4 @@
-# AI-assisted SOC alert triage and enrichment
+# AI-Assisted SOC alert triage and enrichment
 
 **Windows authentication and Remote Desktop investigations in a Proxmox cyber range**  
 Subryan Karpen · Splunk Enterprise · Python · n8n · Ollama
